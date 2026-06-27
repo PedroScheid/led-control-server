@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle do LED - ESP32</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #0f172a; color: #e2e8f0;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; min-height: 100vh; margin: 0; padding: 20px;
+    }
+    h1 { font-weight: 600; margin-bottom: 8px; }
+    p.sub { color: #94a3b8; margin-top: 0; }
+    .bulb {
+      width: 120px; height: 120px; border-radius: 50%;
+      margin: 30px 0; transition: all .3s ease;
+      background: #1e293b; box-shadow: inset 0 0 20px #000;
+    }
+    .bulb.on {
+      background: #fde047;
+      box-shadow: 0 0 60px 10px #fde047, inset 0 0 20px #fbbf24;
+    }
+    .buttons { display: flex; gap: 16px; }
+    button {
+      font-size: 18px; font-weight: 600; padding: 14px 36px;
+      border: none; border-radius: 10px; cursor: pointer;
+      transition: transform .1s, opacity .2s;
+    }
+    button:active { transform: scale(.96); }
+    .on-btn  { background: #22c55e; color: #052e16; }
+    .off-btn { background: #ef4444; color: #450a0a; }
+    .status { margin-top: 24px; font-size: 15px; color: #94a3b8; }
+    .status b { color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <h1>Controle do LED</h1>
+  <p class="sub">A página envia o comando ao servidor. O ESP32 consulta o servidor e acende/apaga o LED.</p>
+
+  <div id="bulb" class="bulb"></div>
+
+  <div class="buttons">
+    <button class="on-btn"  onclick="setLed('on')">Ligar</button>
+    <button class="off-btn" onclick="setLed('off')">Desligar</button>
+  </div>
+
+  <div class="status">Estado atual: <b id="state">--</b></div>
+
+  <script>
+    const bulb  = document.getElementById('bulb');
+    const label = document.getElementById('state');
+
+    function render(led) {
+      const on = led === 'on';
+      bulb.classList.toggle('on', on);
+      label.textContent = on ? 'LIGADO' : 'DESLIGADO';
+    }
+
+    async function setLed(state) {
+      const r = await fetch('/led', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ state })
+      });
+      const data = await r.json();
+      render(data.led);
+    }
+
+    // Sincroniza o estado mostrado na pagina a cada 2s
+    async function refresh() {
+      try {
+        const r = await fetch('/led/status');
+        const data = await r.json();
+        render(data.led);
+      } catch (e) { /* servidor offline */ }
+    }
+    refresh();
+    setInterval(refresh, 2000);
+  </script>
+</body>
+</html>

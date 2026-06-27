@@ -1,0 +1,12 @@
+{
+  "name": "led-control-server",
+  "version": "1.0.0",
+  "description": "Servidor web para controlar um LED no ESP32 via polling",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
